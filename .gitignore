@@ -1,0 +1,13 @@
+# Local sources, personal files, test output and dependency directories
+/library/
+/tools/base-check.mjs
+/tools/hot-check.mjs
+/tools/public.mjs
+/tests/*.png
+/知栈-学习记录-*.json
+*.lnk
+*.log
+.env*
+node_modules/
+.DS_Store
+Thumbs.db

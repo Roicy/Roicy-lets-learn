@@ -1,0 +1,158 @@
+@media(max-width:1100px){
+ .wrap{width:94%}
+ .bar{gap:32px}
+ nav{gap:22px}
+ .actions{gap:11px}
+ .searchbar{width:146px}
+ .searchbar kbd{display:none}
+ .footprint{padding:21px}
+ .heroInfo{padding-left:26px}
+ .hero{background-position:60% center}
+ .hero:before{background:linear-gradient(90deg,#dff2ff 5%,#dff2ffe8 35%,transparent 68%)}
+ .start small{display:none}
+ .deck{padding:18px}
+ .deck .row:first-child{gap:11px}
+ .overview,.decks{gap:16px}
+ .deck h3{font-size:17px}
+ .filters{flex-wrap:wrap}
+ .find{min-width:200px}
+}
+@media(max-width:930px){
+ .searchbar{width:35px;padding:8px;background:none}
+ .searchbar span{display:none}
+ .actions{gap:8px}
+ .overview{grid-template-columns:minmax(0,1fr) 284px}
+ .hero{background-position:68% 60%;background-size:auto 90%;background-repeat:no-repeat}
+ .hero:before{background:linear-gradient(90deg,#dff2ff 0%,#dff2ffd9 40%,transparent 73%)}
+ .heroInfo{padding-left:20px}
+ .footprint{padding:18px}
+ .hero{min-height:222px;background-size:cover}
+ .heroTitle h1{font-size:27px}
+ .heroStats{gap:9px;font-size:14px}
+ .footprint h2{font-size:17px}
+ .week b{width:28px;height:28px}
+ .week{margin:14px -2px}
+ .level{padding-top:12px}
+ .decks{grid-template-columns:1fr 1fr}
+ .statsGrid{grid-template-columns:1fr 1fr}
+ .find{flex-basis:100%}
+ .brand{font-size:23px}
+ nav{gap:15px}
+ nav button{font-size:14px}
+ .bar{gap:22px}
+}
+@media(max-width:780px){
+ body{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
+ .bar{height:62px}
+ .wrap{width:92%}
+ main.wrap{padding:19px 0 25px}
+ nav{position:fixed;bottom:0;left:0;right:0;background:#fff;z-index:5;border-top:1px solid var(--line);gap:0;justify-content:space-around;padding:9px 0 calc(8px + env(safe-area-inset-bottom));box-shadow:0 -3px 15px #1f376207}
+ nav button{font-size:12px;flex-direction:column;gap:4px;flex:1;min-height:44px}
+ nav button svg{width:21px;height:21px}
+ nav button.active:after{display:none}
+ .brand svg,.avatar{height:33px;width:33px}
+ .overview{display:flex;flex-direction:column}
+ .hero{min-height:212px;background-position:59% 50%}
+ .heroInfo{padding:20px 0 20px 24px}
+ .start{margin-top:17px}
+ .footprint{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:22px;padding:14px 18px}
+ .footprint>.row{flex-direction:column;gap:6px}
+ .level{display:none}
+ .week{margin:0}
+ .week div{gap:5px}
+ .sectionTitle{margin:23px 0 13px}
+ .tabs{margin-bottom:14px}
+ .deck{min-height:auto}
+ .statsGrid{grid-template-columns:minmax(0,1fr)}
+ .statsGrid .surface{padding:20px}
+ #toast{bottom:100px}
+ .filters{gap:8px;padding:13px}
+ .filters select{flex:auto;max-width:48%;font-size:13px;padding:9px 4px}
+ .topic,.thead{display:none}
+ .qrow{grid-template-columns:minmax(0,1fr) 55px 55px;gap:4px;padding:13px 0 13px 14px}
+ .qrow .status{font-size:12px}
+ .entry{padding-right:8px}
+ .pageheading{flex-wrap:wrap;gap:14px;margin-bottom:18px}
+ .pageheading h1{font-size:23px}
+ .card{padding:20px}
+ .prompt{font-size:19px}
+ .scores{gap:7px}
+ .footHint{display:none}
+ .how>small:not(#point-count){display:none}
+ .summary{padding:24px 14px}
+ .heroTitle{margin:9px 0}
+}
+@media(max-width:540px){
+ h2{font-size:19px}
+ .hero{background-size:auto 100%;background-position:68% 50%;border-radius:16px;min-height:190px}
+ .hero:before{background:linear-gradient(90deg,#dff2ff 4%,#dff2ffeb 35%,#dff2ff00 71%)}
+ .heroInfo{padding:19px 0 19px 17px}
+ .heroTitle{gap:7px;margin:9px 0 6px}
+ .heroTitle h1{font-size:23px;letter-spacing:.4px}
+ .editPlan{font-size:0;gap:0;padding:5px}
+ .date{font-size:12px}
+ .heroStats{gap:8px;font-size:12px;color:#143664}
+ .heroStats b{font-size:15px}
+ .play{height:41px;padding:0 17px;font-size:14px}
+ .footprint h2{display:none}
+ .footprint{gap:11px;padding:12px 10px;border-radius:14px}
+ .footprint .streak{padding:5px 7px;font-size:12px;gap:3px}
+ .week b{width:23px;height:23px;font-size:12px}
+ .week small{font-size:11px}
+ .sectionTitle small{display:none}
+ .sectionTitle .quick{gap:10px}
+ .sectionTitle .simple{font-size:13px;padding:2px;gap:4px}
+ .tabs{gap:6px}
+ .tabs button{font-size:13px;padding:7px 10px;border-radius:9px}
+ .decks{gap:12px}
+ .deck{padding:15px 13px;position:relative}
+ .deck .row:first-child{align-items:flex-start;flex-direction:column;gap:9px}
+ .deck h3{font-size:15px}
+ .deck .row>svg{display:none}
+ .deck small{font-size:11px;margin-top:3px}
+ .deck .dot{margin:0 5px}
+ .deckMeter{margin-top:10px;gap:6px}
+ .deckMeter span{font-size:11px}
+ .deckMeter .meter{height:5px}
+ .motif{width:43px;height:43px;border-radius:11px}
+ .motif svg{width:28px;height:28px}
+ .due{position:absolute;right:12px;top:17px;font-size:11px}
+ .pageheading .row{gap:8px}
+ .pageheading .primary,.pageheading .outline{font-size:13px;padding:8px 11px;min-height:36px}
+ .qrow{grid-template-columns:minmax(0,1fr) 47px;row-gap:4px}
+ .qrow .topic,.qrow .status{display:block;font-size:12px;grid-row:2}
+ .qrow .topic small{display:inline;margin-left:10px;font-size:11px}
+ .qname small{display:none}
+ .qname strong{white-space:normal;font-size:14px;line-height:1.6}
+ .qrow .difficulty{padding:3px 7px}
+ .summary h1,.pageheading h1{font-size:21px}
+ .prompt{font-size:17px;margin:13px 0}
+ .qmeta{gap:6px;font-size:13px}
+ .card{padding:16px}
+ .scores{gap:5px}
+ .score{font-size:14px}
+ .score small{font-size:11px}
+ .choiceNext{font-size:13px}
+ .choiceNext .primary{padding:9px 11px}
+ .checkgrid{grid-template-columns:repeat(2,1fr);gap:12px}
+ dialog{padding:19px}
+ .scorePanel{font-size:13px}
+ .reviewList button{font-size:13px}
+ .reviewList small{font-size:11px}
+ .summaryGrid small{font-size:11px}
+ .summaryGrid strong,.numbers strong{font-size:19px}
+ .numbers small,.bars small{font-size:11px}
+ .statsGrid .surface{padding:16px}
+}
+@media(max-width:370px){
+ .hero{background-position:74% center}
+ .hero:before{background:linear-gradient(90deg,#dff2ff 4%,#dff2ffeb 41%,#dff2ff00 75%)}
+ .heroStats{font-size:11px}
+ .tabs button{font-size:12px;padding:7px}
+ .deck{padding:12px 10px}
+ .deck h3{font-size:14px}
+ .footprint .streak svg{display:none}
+ .footprint{gap:6px}
+ .week b{width:21px;height:21px}
+ .checkgrid label{font-size:13px}
+}
