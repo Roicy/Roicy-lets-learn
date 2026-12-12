@@ -43,12 +43,12 @@ function stats(){
  <div class="surface upcoming"><h3>下次复习</h3>${next.length?next.slice(0,8).map(q=>act('detail:'+q.id,`<span>${esc(q.title)}</span><small>${isDue(q)?'已到期':stamp(state.cards[q.id].due)}</small>`,'row between')).join(''):'<p class="muted">完成第一次练习后，这里会按时间列出接下来要复习的题目。</p>'+act('daily','开始学习','primary')}</div></div>`
 }
 function settings(){
- modal('学习设置',`<div class="row between field"><strong>每日目标</strong><div class="row"><input type="number" id="target" aria-label="每日目标" min="1" max="100" value="${state.target}"> 题</div></div>
+ modal('学习设置',`${Coach.setupLink()}<div class="row between field"><strong>每日目标</strong><div class="row"><input type="number" id="target" aria-label="每日目标" min="1" max="100" value="${state.target}"> 题</div></div>
  <div class="row between field"><strong>每日计划科目</strong><div class="row">${act('select:1','全选','link')}${act('select:0','清空','link')}</div></div>
  <div class="checkgrid">${subjects.map(k=>`<label><input type="checkbox" value="${k}" ${state.subjects.includes(k)?'checked':''}>${decks[k][0]}</label>`).join('')}</div>
  <p class="muted">优先复习到期题，再轮换各科新题。所有科目的练习都计入当日目标，同题每天只计一次。变更对下一组生效。</p>
  <details class="rules"><summary>记忆与评分规则</summary>${rules()}</details>
- <h3>数据备份</h3><p class="muted">进度和笔记保存在当前浏览器。更换设备、移动离线文件或清理缓存前，建议先导出备份。</p>
+ <h3>数据备份</h3><p class="muted">备份包含进度、笔记、未完成的作答文字和点评，不含录音或 API Key。更换设备或移动离线文件前请先备份。</p>
  <div class="row">${act('export',ico('Download',16)+'导出记录','outline')}${act('import',ico('Upload',16)+'导入记录','outline')}</div>
  <p id="validation" role="alert"></p>
  <div class="row end">${act('close','取消','outline')}${act('saveSettings','保存设置','primary')}</div>`)
@@ -81,6 +81,13 @@ function safeState(data){
    check(ids(s.ids)&&count(s.index)&&s.index<s.ids.length&&typeof s.title==='string'&&count(s.xp)&&s.step&&typeof s.step==='object')
    check(!s.step.points||Array.isArray(s.step.points)&&s.step.points.every(count))
    check(!s.step.draft||typeof s.step.draft==='string')
+   check(!s.step.followDraft||typeof s.step.followDraft==='string')
+   check(s.step.seconds==null||count(s.step.seconds))
+   for(const [k,v] of [['review',s.step.review],['follow',s.step.follow]]){
+    if(v!=null)check(s.step.shown&&s.step.review&&Number.isInteger(v.score)&&v.score>=0&&v.score<=100&&
+     ['strength','gap','advice','sample','question'].every(f=>typeof v[f]==='string'&&v[f].length<2000)&&
+     (k==='follow'||v.question.trim()))
+   }
    check(Array.isArray(s.items)&&s.items.length===s.index&&s.items.every(i=>bankById.has(i.id)&&data.cards[i.id]&&count(i.value)&&i.value<=3))
  }
  return data

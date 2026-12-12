@@ -13,8 +13,10 @@ for(const q of cards){
  if(q.subject==='hot')assert(q.code&&q.explain.includes('O('),q.id)
  if(q.subject==='essay')assert(q.points.length>1,q.id)
 }
-const css=['styles','mobile'].map(n=>read('src/'+n+'.css')).join('\n')
-const code=['memory','decks','app','session','profile','events'].map(n=>read('src/'+n+'.js')).join('\n\n')
+const css=['styles','mobile','voice','record','coach'].map(n=>read('src/'+n+'.css')).join('\n')
+const shared=name=>'(()=>{const module={exports:{}};\n'+read('tools/'+name+'.cjs')+'\nreturn module.exports})()'
+const code='const DeepSeek='+shared('deepseek')+'('+shared('tutor')+')\n'+
+ ['memory','decks','app','session','profile','voice','record','coach','events'].map(n=>read('src/'+n+'.js')).join('\n\n')
 const logo=read('src/logo.svg')
 const html=`<!doctype html>
 <html lang="zh-CN">

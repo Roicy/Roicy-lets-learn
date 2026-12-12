@@ -1,0 +1,16 @@
+.record-panel{margin:6px 0 10px;font-size:13px;min-width:0}
+.record-panel summary{font-size:13px;font-weight:500;line-height:2.15;width:fit-content}
+.record-notice{color:#5f708b;line-height:1.65;font-size:12px;margin:2px 0 7px}
+.record-row,.record-actions{display:flex;align-items:center;gap:6px 10px;flex-wrap:wrap}
+.record-actions{gap:6px}
+.record-actions:empty,.record-time:empty,.record-state:empty{display:none}
+.record-button{min-height:36px;border-radius:9px;padding:7px 11px;font-size:13px;gap:5px;white-space:nowrap;font-weight:600;color:#255bc8;background:#eaf2ff}
+.record-stop{color:#b13047;background:#ffeaef}
+.record-stop svg{fill:currentColor}
+.record-discard{background:var(--subtle);color:#50627d}
+.record-upload{color:white;background:var(--blue)}
+.record-time{font-size:13px;color:#b13047;font-variant-numeric:tabular-nums}
+.record-state{flex:1 1 150px;min-width:0;font-size:12px;color:#405986;overflow-wrap:anywhere}
+.record-panel[data-phase=warning] .record-state{color:#a54521}
+@media(hover:hover){.record-button:hover{filter:brightness(.96)}}
+@media(pointer:coarse){.record-panel summary{line-height:2.9}.record-button{min-height:44px}}

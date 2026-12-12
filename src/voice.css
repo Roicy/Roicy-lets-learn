@@ -1,0 +1,11 @@
+.voice-bar{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;margin:10px 0 6px;text-align:left;min-width:0}
+.voice-actions{display:flex;flex-wrap:wrap;gap:6px}
+.voice-actions button{min-height:36px;padding:7px 11px;gap:5px;border-radius:9px;color:#255bc8;background:#eaf2ff;white-space:nowrap;font-size:13px;font-weight:600}
+.voice-actions .voice-stop{color:#b13047;background:#ffeaef}
+.voice-stop svg{fill:currentColor}
+.voice-actions .voice-cancel{color:#50627d;background:var(--subtle)}
+.voice-message{flex:1 1 245px;min-width:0;font-size:12px;line-height:1.6;color:#5f708b;overflow-wrap:anywhere}
+.voice-bar[data-state=active] .voice-message{color:#255bc8}
+.voice-bar[data-state=warning] .voice-message{color:#a54521}
+@media(hover:hover){.voice-actions button:enabled:hover{filter:brightness(.96)}}
+@media(pointer:coarse){.voice-actions button{min-height:44px}}

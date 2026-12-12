@@ -1,5 +1,17 @@
 function command(id,el){
  const [op,arg]=id.split(':'),n=Number(arg)
+ if(op.startsWith('ai'))return Coach.command(op,arg,el)
+ if(op.startsWith('voice')){
+  if(op==='voiceStart'&&(Recorder.active()||Coach.busy()))return toast('请先完成或取消当前操作')
+  Coach.quiet()
+  return Voice.command(op,arg)
+ }
+ if(op.startsWith('record')){
+  if(op==='recordStart'&&(Voice.active()||Coach.busy()))return toast('请先完成或取消当前操作')
+  Coach.quiet()
+  return Recorder.command(op,arg)
+ }
+ if(op==='hint'&&(Voice.active()||Recorder.active()||Coach.busy()))return toast('请先完成或取消当前操作')
  switch(op){
   case 'close':closeModal();break
   case 'nav':go(arg);break
@@ -48,7 +60,7 @@ function command(id,el){
    break
   }
   case 'exit':case 'back':back();break
-  case 'retry':startSession(result.items.filter(i=>i.value<2).map(i=>bankById.get(i.id)),'重练薄弱题');break
+  case 'retry':startSession(result.items.filter(i=>i.value<2).map(i=>bankById.get(i.id)),'重练薄弱题',false,!!result.interview);break
   case 'resume':resume();break
   case 'replace':pending();break
   case 'hint':{
@@ -71,11 +83,13 @@ $('dialog').addEventListener('click',e=>{
  if(e.clientX<left||e.clientX>right||e.clientY<top||e.clientY>bottom)closeModal()
 })
 $('dialog').addEventListener('close',()=>{
+ if(Coach.dialogClosed())return
  if(!$('dialog').open)$('dialog').replaceChildren()
  if(page==='folder')render()
 })
 document.addEventListener('input',({target:t})=>{
  if(t.id==='query'){filter.search=t.value;currentPage=1;renderList()}
+ if(t.id==='followDraft'&&page==='study'){state.session.step.followDraft=t.value;save()}
  if(t.dataset.note){
   if(t.value.trim())state.notes[t.dataset.note]=t.value
   else delete state.notes[t.dataset.note]
@@ -102,7 +116,19 @@ document.addEventListener('change',({target:t})=>{
  }
 })
 document.addEventListener('keydown',e=>{
- if(e.isComposing||e.repeat||$('dialog').open)return
+ if(e.isComposing||e.repeat)return
+ if(e.key==='Enter'&&e.target.matches('.ask')){
+  e.preventDefault();e.target.closest('.ask-wrap').querySelector('button').click();return
+ }
+ if($('dialog').open){
+  if(e.target.id==='coach-key'&&e.key==='Enter'){e.preventDefault();command('aiConnect')}
+  return
+ }
+ if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)&&['draft','followDraft'].includes(e.target.id)){
+  e.preventDefault()
+  $('button[data-do^="'+(e.target.id==='draft'?'aiReview:':'aiFollow:')+'"]')?.click()
+  return
+ }
  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();command('search');return}
  if(e.ctrlKey||e.altKey||e.metaKey||page!=='study'||e.target.matches('textarea,input,select'))return
  const step=state.session.step,q=current()

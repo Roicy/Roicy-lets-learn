@@ -1,13 +1,14 @@
 {
   "name": "roicy-lets-learn",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "知栈 · 计算机八股、Hot 100、公考与智力题离线复习应用",
   "scripts": {
     "build": "node tools/build.mjs",
     "start": "node tools/serve.cjs",
-    "test": "node tests/memory.test.cjs",
-    "test:ui": "node tests/flow.cjs && node tests/offline.cjs"
+    "start:ai": "node tools/serve.cjs --ai",
+    "test": "node --test tests/memory.test.cjs tests/voice.test.cjs tests/record.test.cjs tests/tutor.test.cjs tests/ai.test.cjs",
+    "test:ui": "node tests/flow.cjs && node tests/offline.cjs && node tests/coach-flow.cjs"
   },
   "engines": {
     "node": ">=20"

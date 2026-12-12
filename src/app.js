@@ -68,12 +68,12 @@ function home(){
  <div class="date">${ico('CalendarDays',16)}${now.getMonth()+1} 月 ${now.getDate()} 日　星期${weekday()}</div>
  <div class="row heroTitle"><h1>${quotaMet?'今日目标已达成':'今日计划'}</h1>${act('settings',ico('PencilLine',14)+'调整计划','editPlan')}</div>
  <div class="heroStats"><span>已学 <b>${today}</b> / ${state.target} 题</span><i></i><span>待复习 <b>${due.length}</b> 题</span></div>
- <div class="row start">${act('daily',ico('Play',18)+task,'primary play')}
+ <div class="row start">${act('daily',ico('Play',18)+(resume?.interview?'继续面试':task),'primary play')}
  <small>${resume?'本组剩 '+(resume.ids.length-resume.index)+' 题':!quotaMet&&queue.length?'新学 '+newCount+' 题，复习 '+(queue.length-newCount)+' 题':''}</small></div>
  </div></div>
  ${footprint()}</section>
  <div class="row between sectionTitle"><div class="row"><h2>专项题库</h2><small>共 ${bank.length} 题</small></div>
- <div class="row quick">${act('shuffle',ico('Shuffle',16)+'随机练习','simple')}${act('nav:library','全部题目'+ico('ChevronRight',15),'simple link')}</div></div>
+ <div class="row quick">${act('aiInterview',ico('Mic',16)+'模拟面试','interview-entry')}${act('shuffle',ico('Shuffle',16)+'随机练习','simple')}${act('nav:library','全部题目'+ico('ChevronRight',15),'simple link')}</div></div>
  <div class="tabs">${sections.map((s,i)=>act('homeTab:'+i,s,homeTab===i?'selected':'')).join('')}</div>
  <section class="decks">${subjects.filter(id=>!homeTab||decks[id][1]===homeTab).map(deck).join('')}</section>`
 }
@@ -83,6 +83,7 @@ function deck(id){
  <div class="row deckMeter" style="--accent:${color}">${meter(seen,n)}<span>${seen} / ${n}</span></div>`,'deck surface')
 }
 function render(reset=false){
+ Coach.cleanup()
  if(reset) window.scrollTo(0,0)
  document.body.dataset.page=page
  document.querySelector('header').innerHTML=topbar()
@@ -90,6 +91,7 @@ function render(reset=false){
  $('main').innerHTML=(storageIssue?'<p class="warning">本机存储不可用，离开前请在设置里导出记录。</p>':'')+content
  document.title=(navs.find(n=>n[0]===page)?.[2]|| (page==='study'?'专注练习':'本组小结'))+' · 知栈'
  if(['library','folder'].includes(page))renderList()
+ if(page==='study')Coach.tick()
 }
 function go(where,params={}){
  closeModal()
@@ -104,6 +106,7 @@ function back(){
  window.scrollTo(0,backScroll)
 }
 function modal(title,html,cls=''){
+ Voice.stop();Recorder.stop();Coach.quiet()
  const box=$('dialog')
  box.className=cls
  box.innerHTML=`<div class="row between modalTitle"><h2 id="modal-title">${title}</h2>${iconButton('close','X','关闭')}</div>${html}`

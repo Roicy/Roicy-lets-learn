@@ -1,6 +1,6 @@
 // This worker caches only public app files in the current deployment's own path.
 const prefix='roicy-learn:'+self.registration.scope+':'
-const current=prefix+'58711202296682f0'
+const current=prefix+'5291c94910061942'
 const assets=['index.html','manifest.webmanifest','src/icon-192.png','src/icon-512.png']
 const urls=assets.map(asset=>new URL(asset,self.registration.scope).href)
 self.addEventListener('install',event=>{
