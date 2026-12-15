@@ -44,12 +44,18 @@ function note(q,open=false){
  return `<details class="notes" ${open?'open':''}><summary>${ico('NotebookPen',17)}我的笔记${state.notes[q.id]?' · 已记录':''}</summary>
  <textarea data-note="${q.id}" rows="3" maxlength="2500" placeholder="记下易错点或自己的理解，输入后自动保存">${esc(state.notes[q.id])}</textarea></details>`
 }
+function contextOf(q){
+ if(!q.parent)return ''
+ const base=bankById.get(q.parent)
+ return `<details class="base-question"><summary>回看原题条件</summary><p>${esc(base.q)}</p></details>`
+}
 function detail(id){
- const q=bankById.get(id),rec=state.cards[id]
- modal(titleFor(q),`<div class="row between">${meta(q)}${bookmark(q)}</div><p class="prompt">${esc(q.q)}</p>
+ const q=bankById.get(id),rec=state.cards[id],series=seriesFor(q)
+ modal(titleFor(q),`<div class="row between">${meta(q)}${bookmark(q)}</div>${contextOf(q)}<p class="prompt">${esc(q.q)}</p>
  ${q.choices?q.choices.map((c,i)=>`<p class="compact">${letter(i)}. ${esc(c)}</p>`).join(''):''}
  <details class="peek"><summary>${ico('Eye')}查看答案与讲解</summary>${q.choices?'<p>正确选项 '+letter(q.correct)+'</p>':''}${answer(q)}</details>
  ${note(q,page==='folder'&&folder==='notes')}
+ ${series.length>1?act('series:'+id,ico('LibraryBig',16)+(q.subject==='hot'?'原题与专项一起练':'同材料练习')+'（'+series.length+' 题）','series-link'):''}
  ${rec?`<small>练习 ${rec.seen} 次　遗忘 ${rec.misses} 次　${isDue(q)?'已到复习时间':'下次 '+stamp(rec.due)}</small>`:''}
  <div class="row detailfoot">${act('one:'+id,'只练这题','outline')}${act('from:'+id,ico('Play',16)+'从这题开始','primary')}</div>`,'viewer')
 }
@@ -92,7 +98,8 @@ function study(){
  <article class="surface card">
  <div class="row between">${meta(q)}<div class="row topic-tools">${Coach.listen()}${bookmark(q)}</div></div>
  ${q.subject==='hot'?'<h2 class="hotname">'+titleFor(q)+'</h2>':''}
- <h2 class="prompt">${esc(q.q)}</h2>
+ ${contextOf(q)}
+ <h2 class="prompt${q.kind==='代码填空'||q.kind==='复杂度'?' trace':''}">${esc(q.q)}</h2>
  ${!step.shown?(s.interview?'<div class="interview-time">'+ico('Timer',16)+' 作答计时 <b id="talk-time">00:00</b></div>':act('hint',ico('Lightbulb',17)+(step.showHint?'收起提示':'给我提示'),'hintBtn')):''}
  ${step.showHint?'<p class="hint">'+esc(q.hint)+'</p>':''}
  ${q.choices?options(q,step):!step.shown?rehearsal(q,step):step.draft?'<details class="mydraft" open><summary>我的回答</summary><pre>'+esc(step.draft)+'</pre></details>':''}

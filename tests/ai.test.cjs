@@ -82,6 +82,9 @@ test('本机代理只接受同源请求，题目由服务器查表，密钥不�
  assert.equal(good.headers.get('cache-control'),'no-store')
  assert.deepEqual(await good.json(),evalResult)
  assert.equal(question,card.q)
+ const expanded=require('../tools/cards.cjs').find(q=>q.id==='hot-10001')
+ assert.deepEqual(await (await send({...data,id:expanded.id})).json(),evalResult)
+ assert.equal(question,expanded.q)
  const audio=Buffer.alloc(80);audio.write('RIFF');audio.write('WAVE',8)
  assert.deepEqual(await (await send(audio,{'content-type':'audio/wav'})).json(),{text:'语音'})
  for(const f of ['/.env','/tools/tutor.cjs','/bank/base.json','/library/','/src/deepseek.cjs']){
@@ -89,5 +92,5 @@ test('本机代理只接受同源请求，题目由服务器查表，密钥不�
  }
  const html=await (await fetch(origin+'/')).text()
  assert.ok(!html.includes(ephemeral))
- assert.equal(hits,3)
+ assert.equal(hits,4)
 })

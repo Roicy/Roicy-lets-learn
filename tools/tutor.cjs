@@ -29,6 +29,7 @@ function messages(mode, card, input = {}) {
   const limits = fields(mode)
   const { subject, topic, title, q, answer, explain, code, points, choices, correct } = card
   const data = { subject, topic, title, q, answer, explain, code, points, choices }
+  if(card.parent&&card.context)data.originalQuestion=card.context
   if (Array.isArray(choices) && Number.isInteger(correct)) data.correctChoice = choices[correct]
   const criteria = rubric(subject)
   const system = [

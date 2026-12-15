@@ -4,19 +4,23 @@ import assert from 'node:assert/strict'
 const read=path=>fs.readFileSync(path,'utf8').replaceAll('\r\n','\n').trim()
 const asset=name=>'data:image/webp;base64,'+fs.readFileSync('src/'+name+'.webp').toString('base64')
 const serialize=x=>JSON.stringify(x).replaceAll('<','\\u003c')
-const cards=['base','advanced','hot','public'].flatMap(name=>JSON.parse(read('bank/'+name+'.json')))
+import cards from './cards.cjs'
+const subjects='os ds net db arch cpp java ai rl hot apt public essay logic'.split(' ')
+assert.equal(new Set(cards.map(q=>q.subject)).size,subjects.length)
+for(const subject of subjects)assert(cards.filter(q=>q.subject===subject).length>=500,subject+' 题数不足')
 assert(new Set(cards.map(q=>q.id)).size===cards.length)
+assert.equal(new Set(cards.map(q=>q.q.trim().replace(/\s+/gu,' '))).size,cards.length,'重复题干')
 for(const q of cards){
  assert(['id','subject','q','title','answer','explain','hint','topic','url'].every(k=>q[k]?.trim()),q.id)
  assert(/^[a-z]+-\d+$/.test(q.id)&&q.id.startsWith(q.subject+'-')&&[1,2,3].includes(q.level)&&new URL(q.url).protocol==='https:',q.id)
- if(q.choices)assert(q.choices.length===4&&new Set(q.choices).size===4&&q.choices[q.correct],q.id)
+ if(q.choices)assert(q.choices.length===4&&new Set(q.choices.map(x=>x.trim())).size===4&&Number.isInteger(q.correct)&&q.choices[q.correct],q.id)
  if(q.subject==='hot')assert(q.code&&q.explain.includes('O('),q.id)
  if(q.subject==='essay')assert(q.points.length>1,q.id)
 }
 const css=['styles','mobile','voice','record','coach'].map(n=>read('src/'+n+'.css')).join('\n')
 const shared=name=>'(()=>{const module={exports:{}};\n'+read('tools/'+name+'.cjs')+'\nreturn module.exports})()'
 const code='const DeepSeek='+shared('deepseek')+'('+shared('tutor')+')\n'+
- ['memory','decks','app','session','profile','voice','record','coach','events'].map(n=>read('src/'+n+'.js')).join('\n\n')
+ ['memory','decks','app','session','profile','phone','voice','record','vault','coach','events'].map(n=>read('src/'+n+'.js')).join('\n\n')
 const logo=read('src/logo.svg')
 const html=`<!doctype html>
 <html lang="zh-CN">

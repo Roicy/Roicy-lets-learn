@@ -16,7 +16,7 @@ const defaults=()=>({version:1,target:20,subjects:[...subjects],cards:{},days:{}
 let state=defaults(),storageIssue=false
 try{state=JSON.parse(localStorage.getItem(key))||state}catch{storageIssue=true}
 let page='home',homeTab=0,folder='weak',filter=freshFilters(),result=null,origin='home',currentPage=1,timer,lastDay=day(),backScroll=0
-function freshFilters(){return {search:'',subject:'',topic:'',status:'',level:''}}
+function freshFilters(){return {search:'',subject:'',topic:'',status:'',level:'',format:''}}
 const labels=['忘了','模糊','记得','熟练']
 const navs=[['home','House','今日学习'],['library','LibraryBig','题库'],['folder','BookMarked','复习本'],['stats','ChartColumn','学习统计']]
 const nameOf=q=>decks[q.subject][0]
@@ -124,7 +124,22 @@ function levelName(q){return (q.subject==='hot'?['简单','中等','困难']:['�
 function bookmark(q){
  return iconButton('mark:'+q.id,'Star',chosen(q)?'取消收藏':'收藏题目',chosen(q)?'starred':'')
 }
-function titleFor(q){return (q.subject==='hot'?'#'+q.id.slice(4)+'　':'')+esc(q.title)}
+function titleFor(q){return (q.subject==='hot'?'#'+(q.parent||q.id).slice(4)+'　':'')+esc(q.title)}
+function formatOf(q,sub){
+ if(sub==='hot')return q.kind||'原题'
+ return q.choices?'单选':q.points?'材料写作':q.subject==='hot'?'算法':'问答'
+}
+function seriesFor(q){
+ if(q.subject==='hot')return groups.hot.filter(t=>(t.parent||t.id)===(q.parent||q.id))
+ return q.caseId?groups[q.subject].filter(t=>t.caseId===q.caseId):[]
+}
+const searchIndex=new Map()
+function includesTerm(q,term){
+ if(!term)return true
+ if(/^#\d+$/.test(term))return q.subject==='hot'&&(q.parent||q.id).slice(4)===term.slice(1)
+ if(!searchIndex.has(q.id))searchIndex.set(q.id,[q.title,q.q,q.answer,q.explain,q.topic,nameOf(q),q.id,q.parent,q.subject,q.code,...(q.choices||[])].join(' ').toLowerCase())
+ return searchIndex.get(q.id).includes(term)||(state.notes[q.id]||'').toLowerCase().includes(term)
+}
 function filtersMenu(field,label,options){
  return `<select data-field="${field}" aria-label="${label}"><option value="">${label}</option>${options.map(([id,title])=>`<option value="${esc(id)}" ${id===filter[field]?'selected':''}>${esc(title)}</option>`).join('')}</select>`
 }
@@ -139,7 +154,11 @@ const folders={
 function pool(){return page==='library'?bank:bank.filter(folders[folder][1])}
 function library(){
  const isLib=page==='library',sub=filter.subject
- const topics=Array.from(new Set((groups[sub]||pool()).map(q=>q.topic)))
+ const source=pool().filter(q=>!sub||q.subject===sub)
+ const topics=new Map()
+ for(const q of source)topics.set(q.topic,(topics.get(q.topic)||0)+1)
+ const formats=sub==='hot'?['原题','推演','代码填空','变式','复杂度']:['问答','单选','算法','材料写作']
+ const types=formats.filter(f=>filter.format===f||source.some(q=>formatOf(q,sub)===f))
  const heading=isLib?(sub?decks[sub][0]:'全部题库'):'复习本'
  const levels=sub==='hot'?['简单','中等','困难']:['基础','进阶','挑战']
  return `<div class="pageheading row between"><div class="row">${isLib&&sub?iconButton('nav:home','ChevronLeft','返回首页'):''}<h1>${heading}</h1><small id="total"></small></div>
@@ -147,23 +166,31 @@ function library(){
  ${isLib?'':`<div class="tabs folderTabs">${Object.keys(folders).map(k=>act('folder:'+k,folders[k][0]+' '+bank.filter(folders[k][1]).length,k===folder?'selected':'')).join('')}</div>
  <p class="muted">${{weak:'包含记忆模糊和忘记的题目，评为记得或熟练后移出。',mistakes:'选错或自评忘了的题会收进这里，记住后自动移出。',due:'按复习时间排序，到点即可练习。',saved:'点击星标，随时把喜欢的题目收进来。',notes:'你的笔记仅保存在本机，可在设置中备份。',seen:'最近练过的题目排在前面。'}[folder]}</p>`}
  <section class="surface table">
+ ${types.length>1||filter.format?`<div class="formatbar${sub==='hot'?' hot-modes':''}" role="group" aria-label="按题型筛选">${['',...types].map(f=>`<button type="button" data-do="format:${f}" aria-pressed="${filter.format===f}">${f||'全部题型'} <span></span></button>`).join('')}</div>`:''}
  <div class="filters">
- <label class="find">${ico('Search',17)}<input type="search" placeholder="搜索题目、知识点或笔记" id="query" aria-label="搜索题目" value="${esc(filter.search)}"></label>
+ <label class="find">${ico('Search',17)}<input type="search" placeholder="${sub==='hot'?'搜索题名或力扣题号，如 #1':'搜索题目、知识点或笔记'}" id="query" aria-label="搜索题目" value="${esc(filter.search)}"></label>
  ${filtersMenu('subject','全部科目',subjects.map(s=>[s,decks[s][0]]))}
- ${filtersMenu('topic','全部专题',topics.map(s=>[s,s]))}
+ ${filtersMenu('topic','全部专题',Array.from(topics,([s,n])=>[s,s+' ('+n+')']))}
  ${filtersMenu('level','全部难度',levels.map((s,i)=>[String(i+1),s]))}
  ${isLib?filtersMenu('status','学习状态',['未学习','待复习','需巩固','学习中','已掌握'].map(s=>[s,s])):''}
  ${iconButton('clear','RotateCw','清空筛选条件')}
  </div><div id="results"></div></section>`
 }
-function listed(){
+function listed(ignoreFormat=false){
  const term=filter.search.trim().toLowerCase()
- let list=pool().filter(q=>(!filter.subject||q.subject===filter.subject)&&(!filter.topic||q.topic===filter.topic)&&(!filter.level||q.level===+filter.level)&&(!filter.status||questionStatus(q)===filter.status)&&(!term||[q.title,q.q,q.answer,q.explain,q.topic,nameOf(q),q.id,q.id.replace('hot-','#'),q.subject,state.notes[q.id]].join(' ').toLowerCase().includes(term)))
+ let list=pool().filter(q=>(!filter.subject||q.subject===filter.subject)&&(!filter.topic||q.topic===filter.topic)&&(!filter.level||q.level===+filter.level)&&(!filter.status||questionStatus(q)===filter.status)&&(ignoreFormat||!filter.format||formatOf(q,filter.subject)===filter.format)&&includesTerm(q,term))
  if(page==='folder')list.sort((a,b)=>folder==='due'?state.cards[a.id].due-state.cards[b.id].due:(state.cards[b.id]?.last||0)-(state.cards[a.id]?.last||0))
  return list
 }
 function renderList(){
- const list=listed(),count=list.length,per=15,pages=Math.ceil(count/per)
+ const base=listed(true),counts=new Map()
+ for(const q of base){const f=formatOf(q,filter.subject);counts.set(f,1+(counts.get(f)||0))}
+ for(const button of document.querySelectorAll('.formatbar button')){
+  const f=button.dataset.do.slice(7)
+  button.querySelector('span').textContent=f?counts.get(f)||0:base.length
+  button.setAttribute('aria-pressed',String(filter.format===f))
+ }
+ const list=filter.format?base.filter(q=>formatOf(q,filter.subject)===filter.format):base,count=list.length,per=15,pages=Math.ceil(count/per)
  currentPage=Math.max(1,Math.min(pages,currentPage))
  const start=(currentPage-1)*per
  $('#total').textContent=count+' 题'
@@ -173,6 +200,6 @@ function renderList(){
  <button class="qrow" data-do="detail:${q.id}"><span class="qname"><strong>${titleFor(q)}</strong><small>${esc(page==='folder'&&folder==='notes'?state.notes[q.id]:q.q)}</small></span>
  <span class="topic">${nameOf(q)}<small>${esc(q.topic)}</small></span><span><i class="difficulty d${q.level}">${levelName(q)}</i></span>
  <span class="status ${isDue(q)?'link':''}">${questionStatus(q)}</span></button>${bookmark(q)}</div>`).join('')}
- <div class="pager row">${act('prev',ico('ChevronLeft'),'icon','上一页',currentPage===1)} ${currentPage} / ${pages} ${act('next',ico('ChevronRight'),'icon','下一页',currentPage===pages)}</div>`:
+ <div class="pager row">${act('prev',ico('ChevronLeft'),'icon','上一页',currentPage===1)}<label><input id="page-number" aria-label="页码" type="number" inputmode="numeric" min="1" max="${pages}" value="${currentPage}"> / ${pages} 页</label>${act('jumpPage','跳转','link')}${act('next',ico('ChevronRight'),'icon','下一页',currentPage===pages)}</div>`:
  `<div class="empty">${ico('FolderOpen',40)}<h3>${page==='folder'&&!pool().length?'这里还没有题目':'没有匹配的题目'}</h3>${act(page==='library'?'clear':'nav:library',page==='library'?'清空筛选条件':'浏览全部题库','link')}</div>`
 }

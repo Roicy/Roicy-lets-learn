@@ -60,13 +60,49 @@ test('subject practice advances, then falls back to oldest cards',()=>{
  grade(s,'b2',0,now+100)
  assert.deepEqual(ids(practice(s,bank,now+600100)),['b2'])
 })
-test('bank has 14 subjects, 425 unique questions and 100 algorithms',()=>{
- const cards=['base','advanced','hot','public'].flatMap(deck=>require('../bank/'+deck+'.json'))
- assert.equal(new Set(cards.map(c=>c.q)).size,425)
- assert.equal(new Set(cards.map(c=>c.subject)).size,14)
- const hot=cards.filter(c=>c.subject==='hot')
- assert.equal(hot.length,100)
+const cards=require('../tools/cards.cjs')
+test('every subject contains at least 500 complete exercises and multiple topics',()=>{
+ const subjects='os ds net db arch cpp java ai rl hot apt public essay logic'.split(' ')
+ assert.equal(new Set(cards.map(c=>c.subject)).size,subjects.length)
+ for(const subject of subjects){
+  const group=cards.filter(q=>q.subject===subject)
+  assert.ok(group.length>=500,subject)
+  assert.ok(new Set(group.map(q=>q.topic)).size>=10,subject)
+  assert.deepEqual([...new Set(group.map(q=>q.level))].sort(),[1,2,3],subject)
+ }
+ assert.equal(new Set(cards.map(q=>q.q.trim().replace(/\s+/gu,' '))).size,cards.length)
+ assert.equal(new Set(cards.map(c=>c.id)).size,cards.length)
+ for(const q of cards){
+  for(const field of ['title','q','answer','explain','hint','topic'])assert.ok(q[field].trim(),q.id)
+  if(q.choices){
+   assert.equal(q.choices.length,4,q.id)
+   assert.equal(new Set(q.choices.map(x=>x.trim())).size,4,q.id)
+   assert.ok(Number.isInteger(q.correct)&&q.choices[q.correct],q.id)
+  }
+  if(q.subject==='essay')assert.ok(q.points.length>=2&&q.points.every(p=>p.trim()),q.id)
+ }
+})
+test('original cards and study ids preserved, 4 linked drills per Hot 100 problem',()=>{
+ const baseline=['base','advanced','hot','public'].flatMap(deck=>require('../bank/'+deck+'.json'))
+ assert.equal(baseline.length,425)
+ assert.deepEqual(cards.slice(0,baseline.length),baseline)
+ const hot=cards.filter(q=>q.subject==='hot')
+ assert.equal(hot.length,500)
  assert.equal(new Set(hot.map(c=>c.topic)).size,17)
- assert.equal(cards.filter(c=>c.choices).length,77)
- assert.equal(cards.filter(c=>c.points).length,15)
+ for(const q of hot.filter(c=>!c.parent)){
+  const related=hot.filter(c=>c.parent===q.id)
+  assert.equal(related.length,4,q.id)
+  assert.deepEqual(new Set(related.map(t=>t.kind)),new Set(['推演','代码填空','变式','复杂度']))
+  assert.ok(related.every(t=>t.url===q.url&&t.topic===q.topic&&t.code))
+ }
+})
+test('all case exercises are grouped by material and task',()=>{
+ for(const s of ['apt','essay']){
+  const source=cards.filter(q=>q.subject===s&&q.caseId)
+  for(const id of new Set(source.map(q=>q.caseId))){
+   const items=source.filter(q=>q.caseId===id)
+   assert.equal(items.length,5,id)
+   assert.equal(new Set(items.map(q=>q.topic)).size,5,id)
+  }
+ }
 })

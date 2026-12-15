@@ -28,6 +28,12 @@ function command(id,el){
    break
   case 'homeTab':homeTab=n;render();break
   case 'deck':go('library',{subject:arg});break
+  case 'format':filter.format=arg;currentPage=1;renderList();break
+  case 'jumpPage':{
+   const input=$('#page-number')
+   if(!Number.isInteger(input.valueAsNumber)||!input.checkValidity()){toast('请填写 1 到 '+input.max+' 的页码');input.focus();return}
+   currentPage=input.valueAsNumber;renderList();window.scrollTo(0,0);break
+  }
   case 'clear':filter=freshFilters();currentPage=1;render();break
   case 'duelist':go('folder');command('folder:due');break
   case 'folder':folder=arg;filter=freshFilters();currentPage=1;render();break
@@ -53,6 +59,11 @@ function command(id,el){
    break
   }
   case 'one':startSession([bankById.get(arg)],'单题练习');break
+  case 'series':{
+   const q=bankById.get(arg)
+   startSession(seriesFor(q),q.subject==='hot'?bankById.get(q.parent||q.id).title:'同材料练习')
+   break
+  }
   case 'from':{
    const list=page==='summary'?result.ids.map(id=>bankById.get(id)):page==='stats'?[bankById.get(arg)]:listed()
    const idx=list.findIndex(q=>q.id===arg)
@@ -104,7 +115,7 @@ document.addEventListener('input',({target:t})=>{
 document.addEventListener('change',({target:t})=>{
  if(t.dataset.field){
   filter[t.dataset.field]=t.value
-  if(t.dataset.field==='subject')filter.topic=''
+  if(t.dataset.field==='subject'){filter.topic='';filter.format=''}
   currentPage=1;render()
  }
  if(t.id==='restore-file'){readBackup(t.files[0]);t.value=''}
@@ -117,6 +128,7 @@ document.addEventListener('change',({target:t})=>{
 })
 document.addEventListener('keydown',e=>{
  if(e.isComposing||e.repeat)return
+ if(e.key==='Enter'&&e.target.id==='page-number'){e.preventDefault();command('jumpPage');return}
  if(e.key==='Enter'&&e.target.matches('.ask')){
   e.preventDefault();e.target.closest('.ask-wrap').querySelector('button').click();return
  }
@@ -154,7 +166,7 @@ window.addEventListener('storage',e=>{
  }
 })
 render()
-if(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'){
+if(!Vault.native&&(location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1')){
  const link=document.createElement('link')
  link.rel='manifest'
  link.href='./manifest.webmanifest'

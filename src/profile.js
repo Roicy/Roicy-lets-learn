@@ -6,7 +6,7 @@ function achievements(){
   ['Target','今日达标',Object.values(state.days).some(d=>d.ids.length>=state.target),'单日达到当前目标'],
   ['Flame','坚持不懈',Object.keys(state.days).some(d=>[1,2,3,4,5,6].every(i=>state.days[day(jump(+new Date(d+'T12:00:00'),-i))])),'连续学习 7 天'],
   ['LibraryBig','博学多识',subjects.every(k=>groups[k].some(q=>!isNew(q))),'学过所有科目'],
-  ['CodeXml','百题斩',groups.hot.every(q=>!isNew(q)),'学完 Hot 100'],
+  ['CodeXml','百题斩',groups.hot.every(q=>q.parent||!isNew(q)),'学完 Hot 100 的 100 道原题'],
   ['Crown','融会贯通',bank.filter(isMaster).length>=100,'掌握 100 道题']
  ]
  return `<div class="profile row"><img src="${cat}" alt=""><div class="grow"><h3>Lv.${level}　${rank(level)}</h3><small>${xp} XP　连续学习 ${streak} 天</small>${meter(xp%100)}</div></div>
@@ -60,6 +60,10 @@ function applySettings(){
  state.target=target;state.subjects=checked;save();closeModal();render();toast('已保存学习计划')
 }
 function backup(){
+ if(window.ZhizhanApp?.exportBackup){
+  window.ZhizhanApp.exportBackup(JSON.stringify(state))
+  return
+ }
  const a=document.createElement('a')
  a.href=URL.createObjectURL(new Blob([JSON.stringify(state)],{type:'application/json'}))
  a.download='知栈-学习记录-'+day()+'.json'

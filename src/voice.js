@@ -1,6 +1,7 @@
 const Voice=(()=>{
- const privacy='浏览器可能联网识别语音。知栈不保存录音，也不会自动把文字发给 AI。'
- const fallback='可直接打字、用手机键盘听写，或在 Windows 按 Win+H。'
+ const phone=typeof Phone!=='undefined'&&Phone
+ const privacy=phone?'系统语音服务可能联网。文字可修改，不会自动发给 AI。':'浏览器可能联网识别语音。知栈不保存录音，也不会自动把文字发给 AI。'
+ const fallback=phone?'可用手机键盘听写、备用语音转写或手动输入。':'可直接打字、用手机键盘听写，或在 Windows 按 Win+H。'
  const reasons={
   'not-allowed':'未获麦克风权限，请在浏览器的网站权限中允许使用麦克风。',
   'service-not-allowed':'浏览器未允许使用语音识别服务。',
@@ -11,10 +12,10 @@ const Voice=(()=>{
   'language-not-supported':'当前识别服务不支持中文。'
  }
  let current=null
- const recognition=()=>window.SpeechRecognition||window.webkitSpeechRecognition
+ const recognition=()=>phone?phone.Recognition:window.SpeechRecognition||window.webkitSpeechRecognition
  function unsupported(){
   if(window.isSecureContext===false)return '语音输入需要 HTTPS 或本机安全环境。'
-  if(!recognition())return '当前浏览器不支持网页语音输入。'
+  if(!recognition())return phone?'未找到系统语音识别服务。':'当前浏览器不支持网页语音输入。'
   return ''
  }
  function controls(id,busy=false,disabled=false){

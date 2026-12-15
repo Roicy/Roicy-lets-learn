@@ -1,7 +1,7 @@
 'use strict'
 const makeClient=require('./deepseek.cjs')
 const tutor=require('./tutor.cjs')
-const cards=new Map(['base','advanced','hot','public'].flatMap(name=>require('../bank/'+name+'.json')).map(c=>[c.id,c]))
+const cards=new Map(require('./cards.cjs').map(c=>[c.id,c]))
 
 // Only used by the opt-in loopback server. No generic URLs or arbitrary prompts.
 module.exports=function localCoach(token,transport){

@@ -19,3 +19,18 @@
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Android outputs, private signing material and local SDK
+/.android-tools/
+/android/out/
+/dist/
+*.apk
+*.aab
+*.idsig
+*.jks
+*.keystore
+*.p12
+*.pfx
+*.dpapi
+local.properties
+.gradle/
